@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="6" fill="#061922"/>
+  <rect x="0" y="0" width="32" height="2" rx="1" fill="#006766"/>
+  <!-- Simplified CKB teal mark -->
+  <path d="M6 8 L6 24 L13 24 L13 20 L10 20 C9 20 9 17 9 16 C9 15 9 12 10 12 L13 12 L13 8 Z" fill="#006766"/>
+  <rect x="15" y="8" width="2.5" height="16" fill="#006766"/>
+  <polygon points="17.5,8 17.5,14.5 22,8 25,8 20,16 25,24 22,24 17.5,17.5 17.5,24 15,24 15,8" fill="#006766"/>
+</svg>

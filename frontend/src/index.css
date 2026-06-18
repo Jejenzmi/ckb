@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  body {
+    background-color: #F0F3F5;
+    @apply text-gray-800 font-sans antialiased;
+    margin: 0; padding: 0;
+  }
+}
+
+@layer components {
+  /* === Buttons === */
+  .btn-primary {
+    background-color: #006766;
+    color: white;
+    @apply px-4 py-2.5 rounded-lg
+      active:scale-95
+      transition-all duration-150 font-semibold text-sm
+      flex items-center gap-2
+      disabled:opacity-50 disabled:cursor-not-allowed;
+    box-shadow: 0 2px 8px 0 rgba(0,103,102,0.15);
+  }
+  .btn-primary:hover { background-color: #004F4E; }
+
+  .btn-secondary {
+    background-color: white;
+    color: #006766;
+    border: 1px solid rgba(0,103,102,0.3);
+    @apply px-4 py-2.5 rounded-lg
+      transition-all duration-150 font-medium text-sm
+      flex items-center gap-2;
+  }
+  .btn-secondary:hover { background-color: #E6F4F3; }
+
+  .btn-danger {
+    @apply bg-red-600 text-white px-4 py-2.5 rounded-lg
+      hover:bg-red-700 transition-all duration-150 font-semibold text-sm
+      flex items-center gap-2;
+  }
+
+  /* === Form controls === */
+  .input {
+    @apply w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm
+      transition-all bg-white placeholder-gray-400;
+    outline: none;
+  }
+  .input:focus {
+    border-color: #006766;
+    box-shadow: 0 0 0 3px rgba(0,103,102,0.15);
+  }
+
+  .select {
+    @apply w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm
+      transition-all bg-white appearance-none;
+    outline: none;
+  }
+  .select:focus {
+    border-color: #006766;
+    box-shadow: 0 0 0 3px rgba(0,103,102,0.15);
+  }
+
+  .label {
+    @apply block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5;
+  }
+
+  /* === Cards === */
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-100 p-6;
+  }
+
+  /* === Badges === */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background-color: #e5e7eb; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background-color: #007F7E; }

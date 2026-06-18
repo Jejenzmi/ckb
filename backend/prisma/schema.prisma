@@ -1,0 +1,290 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContainerSize {
+  TWENTY_FT
+  FORTY_FT
+  FORTY_HC
+  FORTY_FIVE_FT
+  TEN_FT
+}
+
+enum ContainerType {
+  DRY
+  REEFER
+  OPEN_TOP
+  FLAT_RACK
+  TANK
+  BULK
+  SPECIAL
+}
+
+enum ContainerCondition {
+  GOOD
+  DAMAGED
+  UNDER_REPAIR
+  SCRAP
+}
+
+enum ContainerStatus {
+  AVAILABLE
+  IN_USE
+  IN_STORAGE
+  IN_TRANSIT
+  UNDER_MAINTENANCE
+}
+
+enum LocationType {
+  PORT
+  DEPOT
+  YARD
+  WAREHOUSE
+  CUSTOMER
+  OTHER
+}
+
+enum MovementType {
+  IN
+  OUT
+}
+
+enum StorageStatus {
+  ACTIVE
+  RELEASED
+}
+
+enum VendorType {
+  TRUCKING
+  DEPOT
+  SHIPPING
+  CUSTOMS
+  INSURANCE
+  OTHER
+}
+
+enum DemurrageStatus {
+  RUNNING
+  SETTLED
+  WAIVED
+  DISPUTED
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  STAFF
+  VIEWER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  name      String
+  role      UserRole @default(STAFF)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Container {
+  id              String             @id @default(cuid())
+  containerNumber String             @unique
+  size            ContainerSize
+  type            ContainerType
+  condition       ContainerCondition @default(GOOD)
+  status          ContainerStatus    @default(AVAILABLE)
+  shippingLineId  String?
+  vendorId        String?
+  notes           String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  shippingLine ShippingLine?        @relation(fields: [shippingLineId], references: [id])
+  vendor       Vendor?              @relation(fields: [vendorId], references: [id])
+  movements    ContainerMovement[]
+  storages     ContainerStorage[]
+  demurrages   ContainerDemurrage[]
+
+  @@map("containers")
+}
+
+model Location {
+  id        String       @id @default(cuid())
+  name      String
+  code      String       @unique
+  type      LocationType
+  address   String?
+  city      String
+  province  String?
+  country   String       @default("Indonesia")
+  latitude  Float?
+  longitude Float?
+  phone     String?
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  movements    ContainerMovement[]
+  storages     ContainerStorage[]
+  routeOrigins Route[]             @relation("OriginRoute")
+  routeDestinations Route[]        @relation("DestinationRoute")
+  demurrages   ContainerDemurrage[]
+
+  @@map("locations")
+}
+
+model ContainerMovement {
+  id           String       @id @default(cuid())
+  movementCode String       @unique
+  containerId  String
+  locationId   String
+  type         MovementType
+  movementDate DateTime
+  truckPlate   String?
+  driverName   String?
+  sealNumber   String?
+  bookingNumber String?
+  blNumber     String?
+  notes        String?
+  createdBy    String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  container Container @relation(fields: [containerId], references: [id])
+  location  Location  @relation(fields: [locationId], references: [id])
+
+  @@map("container_movements")
+}
+
+model ContainerStorage {
+  id          String        @id @default(cuid())
+  containerId String
+  locationId  String
+  startDate   DateTime
+  endDate     DateTime?
+  bayNumber   String?
+  rowNumber   String?
+  tierNumber  String?
+  status      StorageStatus @default(ACTIVE)
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  container Container @relation(fields: [containerId], references: [id])
+  location  Location  @relation(fields: [locationId], references: [id])
+
+  @@map("container_storages")
+}
+
+model Route {
+  id            String   @id @default(cuid())
+  name          String
+  code          String   @unique
+  originId      String
+  destinationId String
+  distance      Float?
+  estimatedDays Int?
+  description   String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  origin      Location @relation("OriginRoute", fields: [originId], references: [id])
+  destination Location @relation("DestinationRoute", fields: [destinationId], references: [id])
+  tariffs     Tariff[]
+
+  @@map("routes")
+}
+
+model Tariff {
+  id            String         @id @default(cuid())
+  name          String
+  routeId       String?
+  containerSize ContainerSize
+  containerType ContainerType?
+  price         Decimal        @db.Decimal(15, 2)
+  currency      String         @default("IDR")
+  validFrom     DateTime
+  validTo       DateTime?
+  description   String?
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  route Route? @relation(fields: [routeId], references: [id])
+
+  @@map("tariffs")
+}
+
+model Vendor {
+  id        String     @id @default(cuid())
+  name      String
+  code      String     @unique
+  type      VendorType
+  address   String?
+  city      String?
+  province  String?
+  phone     String?
+  email     String?
+  npwp      String?
+  pic       String?
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  containers Container[]
+
+  @@map("vendors")
+}
+
+model ShippingLine {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  scac      String?
+  address   String?
+  city      String?
+  phone     String?
+  email     String?
+  website   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  containers Container[]
+
+  @@map("shipping_lines")
+}
+
+model ContainerDemurrage {
+  id          String          @id @default(cuid())
+  containerId String
+  locationId  String
+  freeDays    Int             @default(0)
+  startDate   DateTime
+  endDate     DateTime?
+  dailyRate   Decimal         @db.Decimal(15, 2)
+  currency    String          @default("USD")
+  totalDays   Int?
+  totalAmount Decimal?        @db.Decimal(15, 2)
+  status      DemurrageStatus @default(RUNNING)
+  invoiceNumber String?
+  notes       String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  container Container @relation(fields: [containerId], references: [id])
+  location  Location  @relation(fields: [locationId], references: [id])
+
+  @@map("container_demurrages")
+}

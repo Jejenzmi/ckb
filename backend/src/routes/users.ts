@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { getAll, create, update, remove } from '../controllers/userController';
+import { authenticate, authorize } from '../middleware/auth';
+
+const router = Router();
+router.use(authenticate);
+router.use(authorize('ADMIN'));
+
+router.get('/', getAll);
+router.post('/', create);
+router.put('/:id', update);
+router.delete('/:id', remove);
+
+export default router;
